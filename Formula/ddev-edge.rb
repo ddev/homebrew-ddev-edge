@@ -5,15 +5,15 @@
 class DdevEdge < Formula
   desc "DDEV"
   homepage "https://github.com/ddev/ddev"
-  version "1.26.0-alpha1"
+  version "1.26.0-alpha2"
   license "Apache-2.0"
 
   depends_on "ddev/ddev/ddev-mkcert"
 
   on_macos do
     if Hardware::CPU.intel?
-      url "https://github.com/ddev/ddev/releases/download/v1.26.0-alpha1/ddev_macos-amd64.v1.26.0-alpha1.tar.gz"
-      sha256 "6542d4a8990826807325c90838b596729c012fea2c2f620be17a07a641ebbead"
+      url "https://github.com/ddev/ddev/releases/download/v1.26.0-alpha2/ddev_macos-amd64.v1.26.0-alpha2.tar.gz"
+      sha256 "d71e7efe1faff76e7893ba695bfde8de71c3f3dc5383d4ce579886ecc20fae00"
 
       define_method(:install) do
         if build.head?
@@ -31,6 +31,8 @@ class DdevEdge < Formula
         else
             bin.install "ddev"
             bin.install "ddev-hostname"
+            # `ddev gui` looks for the app next to ddev. ditto keeps its signature.
+            system "ditto", "-x", "-k", "DDEV.app.zip", bin if OS.mac?
             bash_completion.install "ddev_bash_completion.sh" => "ddev"
             zsh_completion.install "ddev_zsh_completion.sh" => "_ddev"
             fish_completion.install "ddev_fish_completion.sh" => "ddev.fish"
@@ -38,8 +40,8 @@ class DdevEdge < Formula
       end
     end
     if Hardware::CPU.arm?
-      url "https://github.com/ddev/ddev/releases/download/v1.26.0-alpha1/ddev_macos-arm64.v1.26.0-alpha1.tar.gz"
-      sha256 "8c03837656d1f9767b080ef0aab09848f2a0e69d73b379e43a8f4f85895cf098"
+      url "https://github.com/ddev/ddev/releases/download/v1.26.0-alpha2/ddev_macos-arm64.v1.26.0-alpha2.tar.gz"
+      sha256 "49a8271534c0e2ec8ca0cd05882501955a8aea92395af1ed06e0615ed9efc953"
 
       define_method(:install) do
         if build.head?
@@ -57,6 +59,8 @@ class DdevEdge < Formula
         else
             bin.install "ddev"
             bin.install "ddev-hostname"
+            # `ddev gui` looks for the app next to ddev. ditto keeps its signature.
+            system "ditto", "-x", "-k", "DDEV.app.zip", bin if OS.mac?
             bash_completion.install "ddev_bash_completion.sh" => "ddev"
             zsh_completion.install "ddev_zsh_completion.sh" => "_ddev"
             fish_completion.install "ddev_fish_completion.sh" => "ddev.fish"
@@ -67,8 +71,8 @@ class DdevEdge < Formula
 
   on_linux do
     if Hardware::CPU.intel? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ddev/ddev/releases/download/v1.26.0-alpha1/ddev_linux-amd64.v1.26.0-alpha1.tar.gz"
-      sha256 "0054ded76747d767f2e884ac41296fed2a2e28600fa5a0a316b418a49d764142"
+      url "https://github.com/ddev/ddev/releases/download/v1.26.0-alpha2/ddev_linux-amd64.v1.26.0-alpha2.tar.gz"
+      sha256 "d395542e976a907fbf25db8c401e2cbfc6d97d268649a2d19cf54eb696557432"
       define_method(:install) do
         if build.head?
             system "sh", "-c", "git fetch --unshallow >/dev/null 2>&1" if File.exist?("#{HOMEBREW_REPOSITORY}/.git/shallow")
@@ -85,6 +89,8 @@ class DdevEdge < Formula
         else
             bin.install "ddev"
             bin.install "ddev-hostname"
+            # `ddev gui` looks for the app next to ddev. ditto keeps its signature.
+            system "ditto", "-x", "-k", "DDEV.app.zip", bin if OS.mac?
             bash_completion.install "ddev_bash_completion.sh" => "ddev"
             zsh_completion.install "ddev_zsh_completion.sh" => "_ddev"
             fish_completion.install "ddev_fish_completion.sh" => "ddev.fish"
@@ -92,8 +98,8 @@ class DdevEdge < Formula
       end
     end
     if Hardware::CPU.arm? && Hardware::CPU.is_64_bit?
-      url "https://github.com/ddev/ddev/releases/download/v1.26.0-alpha1/ddev_linux-arm64.v1.26.0-alpha1.tar.gz"
-      sha256 "420b4ef412a5438b7cda5cf73bb61ed305947465aab47f03b828bea51e69894f"
+      url "https://github.com/ddev/ddev/releases/download/v1.26.0-alpha2/ddev_linux-arm64.v1.26.0-alpha2.tar.gz"
+      sha256 "c85c5988943fc6035895217cb7c50a1ee47d65f7665bd7e22e3dcc31436786eb"
       define_method(:install) do
         if build.head?
             system "sh", "-c", "git fetch --unshallow >/dev/null 2>&1" if File.exist?("#{HOMEBREW_REPOSITORY}/.git/shallow")
@@ -110,6 +116,8 @@ class DdevEdge < Formula
         else
             bin.install "ddev"
             bin.install "ddev-hostname"
+            # `ddev gui` looks for the app next to ddev. ditto keeps its signature.
+            system "ditto", "-x", "-k", "DDEV.app.zip", bin if OS.mac?
             bash_completion.install "ddev_bash_completion.sh" => "ddev"
             zsh_completion.install "ddev_zsh_completion.sh" => "_ddev"
             fish_completion.install "ddev_fish_completion.sh" => "ddev.fish"
@@ -137,6 +145,24 @@ class DdevEdge < Formula
           brew install ddev/ddev-edge/ddev-edge
       EOS
     end
+  end
+  def caveats
+    return unless OS.mac?
+
+    if build.head?
+      return <<~EOS
+        This --HEAD build doesn't include the experimental DDEV GUI app.
+        To download the latest main build with the app, run:
+          ddev utility download-ddev --head
+      EOS
+    end
+
+    <<~EOS
+      To open the experimental DDEV GUI app, run:
+        ddev gui
+      To list it in Applications too, run:
+        ln -s "#{opt_bin}/DDEV.app" /Applications/
+    EOS
   end
 
   test do
